@@ -36,7 +36,8 @@ function removeImage(e) {
   hideResult();
 }
 
-// Drag and drop
+// ── Drag and drop ──
+
 dropZone.addEventListener('dragover', function (e) {
   e.preventDefault();
   dropZone.classList.add('drag-over');
@@ -60,25 +61,20 @@ dropZone.addEventListener('drop', function (e) {
   }
 });
 
-// ── Fallback outcomes ──
-const outcomes = [
-  { type: 'recyclable', emoji: '♻️', label: 'Recyclable', item: 'Plastic Bottle' },
-  { type: 'non-recyclable', emoji: '🗑️', label: 'Non-Recyclable', item: 'Food Wrapper' },
-  { type: 'recyclable', emoji: '♻️', label: 'Recyclable', item: 'Cardboard Box' },
-  { type: 'non-recyclable', emoji: '🗑️', label: 'Non-Recyclable', item: 'Used Tissue' },
-  { type: 'recyclable', emoji: '♻️', label: 'Recyclable', item: 'Aluminum Can' },
-  { type: 'non-recyclable', emoji: '🗑️', label: 'Non-Recyclable', item: 'Styrofoam Cup' },
-  { type: 'recyclable', emoji: '♻️', label: 'Recyclable', item: 'Glass Jar' },
-  { type: 'recyclable', emoji: '♻️', label: 'Recyclable', item: 'Newspaper' }
-];
-
 // ── Analysis ──
+
 function analyzeImage() {
   const resultEl = document.getElementById('result');
   const btn = document.getElementById('analyzeBtn');
+  const wasteType = document.getElementById('wasteType').value;
 
   if (!imageInput.files || !imageInput.files[0]) {
     shakeElement(dropZone);
+    return;
+  }
+
+  if (!wasteType) {
+    alert("Please select waste type first");
     return;
   }
 
@@ -86,36 +82,26 @@ function analyzeImage() {
   hideResult();
 
   setTimeout(function () {
-    const fileName = imageInput.files[0].name.toLowerCase();
     let outcome;
 
     if (
-      fileName.includes('bottle') ||
-      fileName.includes('paper') ||
-      fileName.includes('cardboard') ||
-      fileName.includes('glass') ||
-      fileName.includes('can')
+      wasteType === 'bottle' ||
+      wasteType === 'paper' ||
+      wasteType === 'glass'
     ) {
       outcome = {
         type: 'recyclable',
         emoji: '♻️',
         label: 'Recyclable',
-        item: 'Detected recyclable material'
+        item: wasteType
       };
-    } else if (
-      fileName.includes('wrapper') ||
-      fileName.includes('tissue') ||
-      fileName.includes('styrofoam') ||
-      fileName.includes('plastic')
-    ) {
+    } else {
       outcome = {
         type: 'non-recyclable',
         emoji: '🗑️',
         label: 'Non-Recyclable',
-        item: 'Detected mixed waste'
+        item: wasteType
       };
-    } else {
-      outcome = outcomes[Math.floor(Math.random() * outcomes.length)];
     }
 
     resultEl.className = 'result-card show ' + outcome.type;
@@ -125,12 +111,24 @@ function analyzeImage() {
         '<span class="result-emoji">' + outcome.emoji + '</span>' +
         '<div class="result-text">' +
           '<div class="result-label">' + outcome.label + '</div>' +
-          '<div class="result-item">' + outcome.item + '</div>' +
+          '<div class="result-item">' + formatWasteName(outcome.item) + '</div>' +
         '</div>' +
       '</div>';
 
     btn.classList.remove('loading');
   }, 1200);
+}
+
+function formatWasteName(type) {
+  const names = {
+    bottle: 'Plastic Bottle',
+    paper: 'Paper / Cardboard',
+    wrapper: 'Food Wrapper',
+    tissue: 'Used Tissue',
+    glass: 'Glass Jar'
+  };
+
+  return names[type] || type;
 }
 
 function hideResult() {
@@ -150,6 +148,7 @@ function shakeElement(el) {
 }
 
 // ── Shake animation ──
+
 const shakeStyle = document.createElement('style');
 
 shakeStyle.textContent = `
